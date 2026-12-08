@@ -6,7 +6,9 @@
 
 Simulation complète d'une liaison montante : une **station au sol**, un **satellite**, un **canal radio** bruité et un **pirate** qui tente de rejouer, d'altérer ou de forger des télécommandes. Le projet démontre la faille, puis la corrige, puis prouve que la correction tient — le tout vérifié automatiquement.
 
-![Démo dans le terminal](docs/img/demo_terminal.png)
+![Démo dans le terminal](docs/img/06c-demo-scenario-C-grille.png).
+![Démo : scénario A](docs/img/06a-demo-scenario-A.png)
+![Démo : scénario B](docs/img/06b-demo-scenario-B.png)
 
 ---
 
