@@ -1,0 +1,14 @@
+# Secrets : ne JAMAIS committer la clé
+keys/
+*.key
+
+# Générés à l'exécution
+captures.jsonl
+*.seq
+.ground_seq
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

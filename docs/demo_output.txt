@@ -1,0 +1,97 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  SCÉNARIO A — Liaison NON sécurisée : la faille (étape 1)
+══════════════════════════════════════════════════════════════════════════════
+[SATELLITE] En orbite sur 127.0.0.1:41663 — mode VULNÉRABLE (aucune sécurité). En attente de télécommandes...
+[RELAIS] :56575 -> :41663 — canal propre — captures : /tmp/ccsds-demo/a_captures.jsonl
+
+▶ La station envoie 3 télécommandes en clair
+[STATION SOL] Télécommande envoyée (en clair) : ORIENT_CAMERA  -> 127.0.0.1:56575
+[RELAIS] Trame #0 (13 o) relayée intacte
+[VULNÉRABLE] Commande exécutée SANS aucune vérification : ORIENT_CAMERA
+[STATION SOL] Télécommande envoyée (en clair) : FIRE_THRUSTER  -> 127.0.0.1:56575
+[RELAIS] Trame #1 (13 o) relayée intacte
+[VULNÉRABLE] Commande exécutée SANS aucune vérification : FIRE_THRUSTER
+[STATION SOL] Télécommande envoyée (en clair) : DOWNLOAD_DATA  -> 127.0.0.1:56575
+[RELAIS] Trame #2 (13 o) relayée intacte
+[VULNÉRABLE] Commande exécutée SANS aucune vérification : DOWNLOAD_DATA
+
+▶ Le pirate rejoue FIRE_THRUSTER (1 s plus tard)
+[PIRATE] Trame #1 capturée. Rejeu dans 1 s...
+[PIRATE] Trame #1 REJOUÉE vers 127.0.0.1:41663
+[VULNÉRABLE] Commande exécutée SANS aucune vérification : FIRE_THRUSTER
+
+▶ Le pirate forge une commande de toutes pièces
+[PIRATE] Trame FORGÉE (FIRE_THRUSTER) émise vers 127.0.0.1:41663
+[VULNÉRABLE] Commande exécutée SANS aucune vérification : FIRE_THRUSTER
+[SATELLITE] Fin de session — bilan : ACCEPTED=5
+
+══════════════════════════════════════════════════════════════════════════════
+  SCÉNARIO B — Liaison sécurisée AES-256-GCM + anti-rejeu
+══════════════════════════════════════════════════════════════════════════════
+[RELAIS] :53753 -> :36747 — canal propre — captures : /tmp/ccsds-demo/b_captures.jsonl
+[SATELLITE] En orbite sur 127.0.0.1:36747 — mode sécurisé (AES-256-GCM + anti-rejeu). En attente de télécommandes...
+
+▶ Test nominal : la station envoie 3 télécommandes chiffrées
+[STATION SOL] Télécommande envoyée (Seq 1) : ORIENT_CAMERA  -> 127.0.0.1:53753
+[RELAIS] Trame #0 (71 o) relayée intacte
+[OK - SEQ 1] Commande authentifiée exécutée : ORIENT_CAMERA
+[STATION SOL] Télécommande envoyée (Seq 2) : FIRE_THRUSTER  -> 127.0.0.1:53753
+[RELAIS] Trame #1 (71 o) relayée intacte
+[OK - SEQ 2] Commande authentifiée exécutée : FIRE_THRUSTER
+[STATION SOL] Télécommande envoyée (Seq 3) : DOWNLOAD_DATA  -> 127.0.0.1:53753
+[RELAIS] Trame #2 (71 o) relayée intacte
+[OK - SEQ 3] Commande authentifiée exécutée : DOWNLOAD_DATA
+
+▶ Test anti-rejeu : le pirate rejoue FIRE_THRUSTER (1 s plus tard)
+[PIRATE] Trame #1 capturée. Rejeu dans 1 s...
+[PIRATE] Trame #1 REJOUÉE vers 127.0.0.1:36747
+[ALERTE REJEU] Paquet bloqué ! Séquence reçue (2) <= dernière acceptée (3)
+
+▶ Test intégrité : le pirate inverse UN SEUL bit d'une trame capturée
+[PIRATE] Trame #2 ALTÉRÉE (bit 300) et émise vers 127.0.0.1:36747
+[ALERTE SÉCURITÉ] Trame corrompue ou signature invalide rejetée !
+
+▶ Forgerie : le pirate fabrique une trame sans connaître la clé (seq = 999)
+[PIRATE] Trame FORGÉE (FIRE_THRUSTER) émise vers 127.0.0.1:36747
+[ALERTE SÉCURITÉ] Trame corrompue ou signature invalide rejetée !
+
+▶ Après toutes ces attaques, la station légitime continue de fonctionner (seq 4)
+[STATION SOL] Télécommande envoyée (Seq 4) : ORIENT_CAMERA  -> 127.0.0.1:36747
+[OK - SEQ 4] Commande authentifiée exécutée : ORIENT_CAMERA
+[SATELLITE] Fin de session — bilan : ACCEPTED=4, INTEGRITY=2, REPLAY=1
+
+══════════════════════════════════════════════════════════════════════════════
+  SCÉNARIO C — Bruit spatial : interférence cosmique (bit-flip)
+══════════════════════════════════════════════════════════════════════════════
+[SATELLITE] En orbite sur 127.0.0.1:49736 — mode sécurisé (AES-256-GCM + anti-rejeu). En attente de télécommandes...
+[RELAIS] :51684 -> :49736 — interférence cosmique p=1.0 — captures : /tmp/ccsds-demo/c_captures.jsonl
+
+▶ Chaque trame subit une inversion aléatoire d'un bit dans le canal
+[STATION SOL] Télécommande envoyée (Seq 1) : ORIENT_CAMERA  -> 127.0.0.1:51684
+[RELAIS] Trame #0 : INTERFÉRENCE COSMIQUE — bit 25 inversé (octet 3)
+[ALERTE SÉCURITÉ] Trame corrompue ou signature invalide rejetée !
+[STATION SOL] Télécommande envoyée (Seq 2) : FIRE_THRUSTER  -> 127.0.0.1:51684
+[RELAIS] Trame #1 : INTERFÉRENCE COSMIQUE — bit 250 inversé (octet 31)
+[ALERTE SÉCURITÉ] Trame corrompue ou signature invalide rejetée !
+[STATION SOL] Télécommande envoyée (Seq 3) : DOWNLOAD_DATA  -> 127.0.0.1:51684
+[RELAIS] Trame #2 : INTERFÉRENCE COSMIQUE — bit 104 inversé (octet 13)
+[ALERTE SÉCURITÉ] Trame corrompue ou signature invalide rejetée !
+
+▶ Le satellite a-t-il survécu ? On lui envoie une trame propre (seq 4)
+[STATION SOL] Télécommande envoyée (Seq 4) : DOWNLOAD_DATA  -> 127.0.0.1:49736
+[OK - SEQ 4] Commande authentifiée exécutée : DOWNLOAD_DATA
+[SATELLITE] Fin de session — bilan : ACCEPTED=1, INTEGRITY=3
+
+══════════════════════════════════════════════════════════════════════════════
+  GRILLE D'AUTO-ÉVALUATION
+══════════════════════════════════════════════════════════════════════════════
+  [ PASS ] Faille démontrée (étape 1)  FIRE_THRUSTER exécuté 3 fois (1 légitime + rejeu + forgerie)
+  [ PASS ] Test nominal                Seq 1, 2, 3 exécutées dans l'ordre
+  [ PASS ] Test anti-rejeu             [ALERTE REJEU] sur la trame rejouée
+  [ PASS ] Test intégrité (bit-flip)   [ALERTE SÉCURITÉ] sur trame altérée + forgée
+  [ PASS ] Pas de déni de service      La commande légitime Seq 4 passe encore
+  [ PASS ] Bruit spatial (bit-flip)    3 trames bruitées détectées via le tag GCM, sans crash
+  [ PASS ] Reprise après bruit         La trame propre Seq 4 est acceptée
+
+  7/7 critères validés
