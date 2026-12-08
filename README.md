@@ -11,6 +11,13 @@ Simulation complète d'une liaison montante : une **station au sol**, un **satel
 ![Démo : scénario B](docs/img/06b-demo-scenario-B.png)
 
 ---
+## Mon point de départ
+
+Je suis passionné d'astronomie. Tout a commencé au lycée, avec les mathématiques et surtout la physique : les lois de Kepler, les orbites, les satellites et les formules qui permettent de calculer les distances entre eux. Les premiers pas de l'homme sur la Lune, en juillet 1969, m'ont aussi marqué, puis les travaux de Stephen Hawking sur les trous noirs, que j'ai suivis grâce aux vidéos et aux tutoriels sur YouTube. Voir émerger les ingénieurs et le secteur spatial m'a donné envie de m'y mettre à mon tour.
+
+Ce dépôt est l'un de mes premiers projets dans ce domaine. Un satellite, une fois en orbite, on ne peut plus le toucher : si un ordre non autorisé est exécuté, il n'y a pas de seconde chance. J'ai voulu comprendre comment on protège ces liaisons, alors j'ai monté une simulation en Python pour l'attaquer, puis la défendre.
+
+C'est un projet d'apprentissage, inspiré de la norme CCSDS SDLS, pas une implémentation officielle. Les limites sont décrites plus bas.
 
 ## Pourquoi ce projet ?
 
